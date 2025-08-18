@@ -4,9 +4,7 @@
   "description": "Chrome extension for automatically filling forms with realistic test data",
   "main": "background.js",
   "scripts": {
-    "build": "npm run build:js && npm run build:css",
-    "build:js": "babel popup/popup.jsx -o popup/popup.js",
-    "build:css": "./tailwindcss -i ./src/input.css -o ./popup/output.css",
+    "build": "babel popup/popup.jsx -o popup/popup.js",
     "test": "echo 'Manual testing required - see README.md'",
     "lint": "echo 'Add ESLint configuration if needed'",
     "package": "zip -r hop-filler.zip . -x node_modules/\\* .git/\\* *.zip"
