@@ -42,7 +42,7 @@ A powerful Chrome extension that automatically fills web forms with realistic te
 
 1. **Download the Extension**
    ```bash
-   git clone https://github.com/hopekalit04/hop-filler.git
+   git clone https://github.com/hopekali04/hop-filler.git
    cd hop-filler
    ```
 
@@ -158,7 +158,7 @@ hop-filler/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/hopekalit04/hop-filler.git
+   git clone https://github.com/hopekali04/hop-filler.git
    cd hop-filler
    ```
 
@@ -288,7 +288,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you encounter issues:
 
-1. Check the [Issues](https://github.com/hopekalit04/hop-filler/issues) page
+1. Check the [Issues](https://github.com/hopekali04/hop-filler/issues) page
 2. Open a new issue with:
    - Chrome version
    - Extension version  
