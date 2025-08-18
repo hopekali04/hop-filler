@@ -4,7 +4,9 @@
   "description": "Chrome extension for automatically filling forms with realistic test data",
   "main": "background.js",
   "scripts": {
-    "build": "echo 'No build process needed - ready for Chrome'",
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "babel popup/popup.jsx -o popup/popup.js",
+    "build:css": "./tailwindcss -i ./src/input.css -o ./popup/output.css",
     "test": "echo 'Manual testing required - see README.md'",
     "lint": "echo 'Add ESLint configuration if needed'",
     "package": "zip -r hop-filler.zip . -x node_modules/\\* .git/\\* *.zip"
@@ -32,6 +34,9 @@
   },
   "homepage": "https://github.com/hopekali04/hop-filler#readme",
   "devDependencies": {
+    "@babel/cli": "^7.28.3",
+    "@babel/core": "^7.28.3",
+    "@babel/preset-react": "^7.27.1",
     "@types/chrome": "^0.0.246",
     "@types/node": "^24.3.0",
     "typescript": "^5.0.0"
