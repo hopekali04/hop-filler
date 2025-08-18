@@ -1,3 +1,4 @@
+
 # Form Filler Pro - Chrome Extension
 
 A powerful Chrome extension that automatically fills web forms with realistic test data, designed specifically for developers and QA testers.
@@ -12,7 +13,7 @@ A powerful Chrome extension that automatically fills web forms with realistic te
 - **Keyboard Shortcuts**: Quick access with `Ctrl+Shift+F` (fill) and `Ctrl+Shift+C` (clear)
 - **Customizable Settings**: Configure data formats, enable/disable password filling, and more
 - **Visual Feedback**: See fields being filled with smooth animations
-- **Modern UI**: Clean, responsive popup interface with Tailwind CSS
+- **Modern UI**: Clean, responsive popup interface
 - **Framework Compatibility**: Works with React, Vue, Angular, and vanilla JavaScript forms
 
 ## 📋 Supported Field Types
@@ -45,16 +46,26 @@ A powerful Chrome extension that automatically fills web forms with realistic te
    cd hop-filler
    ```
 
-2. **Open Chrome Extensions**
+2. **Install Dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Build the Extension**
+   ```bash
+   npm run build
+   ```
+
+4. **Open Chrome Extensions**
    - Open Chrome and navigate to `chrome://extensions/`
    - Enable "Developer mode" (toggle in top right)
 
-3. **Load the Extension**
+5. **Load the Extension**
    - Click "Load unpacked"
    - Select the extension folder
    - The extension should now appear in your extensions list
 
-4. **Pin the Extension**
+6. **Pin the Extension**
    - Click the extensions icon in Chrome toolbar
    - Pin "Form Filler Pro" for easy access
 
@@ -91,7 +102,9 @@ hop-filler/
 ├── background.js              # Service worker for keyboard shortcuts
 ├── content.js                # Main form filling logic
 ├── popup/
-│   └── popup.html            # React-based popup interface
+│   ├── popup.html            # React-based popup interface
+│   ├── popup.jsx             # React component for the popup
+│   └── popup.css             # Styles for the popup
 ├── utils/
 │   └── dataGenerator.js      # Fake data generation utilities
 ├── icons/
@@ -105,9 +118,8 @@ hop-filler/
 ### Technical Stack
 
 - **Manifest V3**: Latest Chrome extension standard
-- **TypeScript**: Type-safe development (compiled to JavaScript)
 - **React 18**: Modern UI framework for popup
-- **Tailwind CSS**: Utility-first CSS framework
+- **Babel**: For compiling JSX to JavaScript
 - **Chrome APIs**: Storage, tabs, and runtime messaging
 
 ### Key Components
@@ -123,7 +135,7 @@ hop-filler/
    - Handles cross-tab communication
    - Manages extension settings
 
-3. **Popup Interface** (`popup/popup.html`)
+3. **Popup Interface** (`popup/popup.html`, `popup/popup.jsx`, `popup/popup.css`)
    - React-based user interface
    - Settings management
    - Real-time form field counting
@@ -138,7 +150,8 @@ hop-filler/
 ### Prerequisites
 
 - Chrome browser (latest version)
-- Basic knowledge of JavaScript/TypeScript
+- Node.js and npm
+- Basic knowledge of JavaScript
 - Text editor or IDE
 
 ### Development Setup
@@ -149,44 +162,57 @@ hop-filler/
    cd hop-filler
    ```
 
-2. **Load in Chrome**
+2. **Install Dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Build the extension**
+   ```bash
+   npm run build
+   ```
+
+4. **Load in Chrome**
    - Open `chrome://extensions/`
    - Enable Developer mode
    - Click "Load unpacked" and select the project folder
 
-3. **Make changes**
-   - Edit the source files
+5. **Make changes**
+   - Edit the source files (e.g., `popup/popup.jsx`)
+   - Run `npm run build` again to see your changes
    - Reload the extension in Chrome to see changes
 
 ### Building for Production
 
-The extension is already optimized for production use. Simply:
+To build the extension for production, simply run the build command:
 
-1. Remove any console.log statements
-2. Test thoroughly on various websites
-3. Package the folder for distribution
+```bash
+npm run build
+```
+
+This will generate the necessary `popup.js` file. After building, you can package the extension for distribution.
 
 ### Adding New Field Types
 
 To add support for new field types:
 
 1. **Update `detectFieldType()` in `content.js`**
-   ```typescript
+   ```javascript
    if (allText.includes('yourfieldtype')) {
      return 'yourFieldType';
    }
    ```
 
 2. **Add data generator in `dataGenerator.js`**
-   ```typescript
-   generateYourFieldType(): string {
+   ```javascript
+   generateYourFieldType() {
      // Your data generation logic
      return 'generated data';
    }
    ```
 
 3. **Update `generateDataForField()` in `content.js`**
-   ```typescript
+   ```javascript
    case 'yourFieldType':
      return this.dataGenerator.generateYourFieldType();
    ```
