@@ -41,8 +41,8 @@ A powerful Chrome extension that automatically fills web forms with realistic te
 
 1. **Download the Extension**
    ```bash
-   git clone https://github.com/your-username/form-filler-pro.git
-   cd form-filler-pro
+   git clone https://github.com/hopekalit04/hop-filler.git
+   cd hop-filler
    ```
 
 2. **Open Chrome Extensions**
@@ -145,8 +145,8 @@ hop-filler/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/form-filler-pro.git
-   cd form-filler-pro
+   git clone https://github.com/hopekalit04/hop-filler.git
+   cd hop-filler
    ```
 
 2. **Load in Chrome**
@@ -262,7 +262,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you encounter issues:
 
-1. Check the [Issues](https://github.com/your-username/form-filler-pro/issues) page
+1. Check the [Issues](https://github.com/hopekalit04/hop-filler/issues) page
 2. Open a new issue with:
    - Chrome version
    - Extension version  
