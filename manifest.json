@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Hop Filler",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Automatically fill forms with realistic test data for developers",
+  "minimum_chrome_version": "111",
   "permissions": [
     "activeTab",
+    "scripting",
     "storage"
   ],
   "action": {
@@ -20,13 +22,6 @@
   "background": {
     "service_worker": "background.js"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["utils/dataGenerator.js", "content.js"],
-      "run_at": "document_idle"
-    }
-  ],
   "commands": {
     "fill-forms": {
       "suggested_key": {
@@ -37,8 +32,8 @@
     },
     "clear-forms": {
       "suggested_key": {
-        "default": "Ctrl+Shift+C",
-        "mac": "Command+Shift+C"
+        "default": "Ctrl+Shift+X",
+        "mac": "Command+Shift+X"
       },
       "description": "Clear all form fields on the current page"
     }
@@ -48,11 +43,5 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["injected.js", "utils/dataGenerator.js"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  }
 }

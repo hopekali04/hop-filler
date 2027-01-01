@@ -1,13 +1,12 @@
 {
   "name": "hop-filler",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Chrome extension for automatically filling forms with realistic test data",
   "main": "background.js",
   "scripts": {
     "build": "babel popup/popup.jsx -o popup/popup.js",
-    "test": "echo 'Manual testing required - see README.md'",
-    "lint": "echo 'Add ESLint configuration if needed'",
-    "package": "zip -r hop-filler.zip . -x node_modules/\\* .git/\\* *.zip"
+    "test": "node --test",
+    "package": "npm run build && zip -r hop-filler.zip manifest.json background.js content.js shared utils vendor popup icons LICENSE -x popup/popup.jsx"
   },
   "keywords": [
     "chrome-extension",
@@ -34,13 +33,10 @@
   "devDependencies": {
     "@babel/cli": "^7.28.3",
     "@babel/core": "^7.28.3",
-    "@babel/preset-react": "^7.27.1",
-    "@types/chrome": "^0.0.246",
-    "@types/node": "^24.3.0",
-    "typescript": "^5.0.0"
+    "@babel/preset-react": "^7.27.1"
   },
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=20.0.0"
   },
   "browserslist": [
     "last 2 Chrome versions"
