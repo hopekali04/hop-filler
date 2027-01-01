@@ -1,243 +1,230 @@
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
-function App() {
-  const [formCount, setFormCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [settings, setSettings] = useState({
-    alwaysRandomize: true,
-    fillPasswords: true,
-    phoneFormat: 'US',
-    includeSpecialFields: true
-  });
-  const [activeTab, setActiveTab] = useState('main');
+const TABS = [
+  { id: 'fill', label: 'Fill' },
+  { id: 'settings', label: 'Settings' }
+];
+
+const TOGGLES = [
+  {
+    key: 'alwaysRandomize',
+    label: 'Randomize data',
+    hint: 'Use new values on every fill. Turn off to repeat the same values.'
+  },
+  {
+    key: 'fillPasswords',
+    label: 'Fill password fields',
+    hint: 'Every password field on the page gets the same value.'
+  },
+  {
+    key: 'includeSpecialFields',
+    label: 'Fill payment and URL fields',
+    hint: 'Uses a test card number that cannot be charged.'
+  }
+];
+
+const pluralize = (count) => `${count} ${count === 1 ? 'field' : 'fields'}`;
+
+async function getActiveTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+function getHost(url) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return '';
+  }
+}
+
+function FillPanel({ page, status, busy, onAction }) {
+  const [shortcuts, setShortcuts] = useState([]);
 
   useEffect(() => {
-    loadSettings();
-    getFormCount();
+    chrome.commands.getAll().then((commands) => setShortcuts([
+      { label: 'Fill fields', name: 'fill-forms' },
+      { label: 'Clear fields', name: 'clear-forms' }
+    ].map(({ label, name }) => ({
+      label,
+      keys: commands.find((command) => command.name === name)?.shortcut
+    }))));
   }, []);
 
-  const loadSettings = async () => {
-    try {
-      const result = await chrome.storage.sync.get(['settings']);
-      if (result.settings) {
-        setSettings(prev => ({ ...prev, ...result.settings }));
-      }
-    } catch (error) {
-      console.log('Using default settings');
-    }
-  };
-
-  const saveSettings = async (newSettings) => {
-    try {
-      await chrome.storage.sync.set({ settings: newSettings });
-      setSettings(newSettings);
-    } catch (error) {
-      console.error('Failed to save settings:', error);
-    }
-  };
-
-  const getFormCount = async () => {
-    try {
-      const response = await chrome.runtime.sendMessage({ action: 'GET_FORM_COUNT' });
-      setFormCount(response?.count || 0);
-    } catch (error) {
-      console.log('Could not get form count');
-    }
-  };
-
-  const handleFillForms = async () => {
-    setIsLoading(true);
-    try {
-      await chrome.runtime.sendMessage({ 
-        action: 'FILL_FORMS_FROM_POPUP',
-        settings: settings
-      });
-      setTimeout(() => {
-        setIsLoading(false);
-        getFormCount();
-      }, 1000);
-    } catch (error) {
-      console.error('Failed to fill forms:', error);
-      setIsLoading(false);
-    }
-  };
-
-  const handleClearForms = async () => {
-    setIsLoading(true);
-    try {
-      await chrome.runtime.sendMessage({ action: 'CLEAR_FORMS_FROM_POPUP' });
-      setTimeout(() => {
-        setIsLoading(false);
-        getFormCount();
-      }, 500);
-    } catch (error) {
-      console.error('Failed to clear forms:', error);
-      setIsLoading(false);
-    }
-  };
-
-  const ActionButton = ({ onClick, disabled, children, variant = 'primary', className = '' }) => {
-    const baseClasses = `action-button ${variant}`;
-    
-    return (
-      <button
-        onClick={onClick}
-        disabled={disabled}
-        className={`${baseClasses} ${className}`}
-      >
-        {children}
-      </button>
-    );
-  };
-
-  const SettingsPanel = () => (
-    <div className="settings-panel">
-      <div className="setting-item">
-        <label className="setting-label">
-          <input
-            type="checkbox"
-            checked={settings.alwaysRandomize}
-            onChange={(e) => saveSettings({ ...settings, alwaysRandomize: e.target.checked })}
-          />
-          <span>Always randomize data</span>
-        </label>
-      </div>
-      
-      <div className="setting-item">
-        <label className="setting-label">
-          <input
-            type="checkbox"
-            checked={settings.fillPasswords}
-            onChange={(e) => saveSettings({ ...settings, fillPasswords: e.target.checked })}
-          />
-          <span>Fill password fields</span>
-        </label>
-      </div>
-      
-      <div className="setting-item">
-        <label className="setting-label">
-          <input
-            type="checkbox"
-            checked={settings.includeSpecialFields}
-            onChange={(e) => saveSettings({ ...settings, includeSpecialFields: e.target.checked })}
-          />
-          <span>Include special fields</span>
-        </label>
-      </div>
-      
-      <div className="setting-item">
-        <label className="setting-label-block">Phone Format</label>
-        <select
-          value={settings.phoneFormat}
-          onChange={(e) => saveSettings({ ...settings, phoneFormat: e.target.value })}
-        >
-          <option value="US">US Format</option>
-          <option value="INTERNATIONAL">International</option>
-        </select>
-      </div>
-    </div>
-  );
+  const disabled = busy || !page.count;
 
   return (
-    <div className="app-container">
-      <div className="main-content">
-        {/* Header */}
-        <div className="header">
-          <div className="header-icon">📝</div>
-          <h1 className="header-title">Form Filler Pro</h1>
-          <p className="header-subtitle">Smart form testing made easy</p>
+    <React.Fragment>
+      <section className="summary">
+        <div>
+          <p className="summary-count">{page.count ?? '–'}</p>
+          <p className="summary-label">
+            {page.count === 1 ? 'fillable field' : 'fillable fields'}
+            {page.host && <span className="summary-host" title={page.host}> on {page.host}</span>}
+          </p>
         </div>
-        
-        {/* Navigation Tabs */}
-        <div className="tabs">
-          <button
-            onClick={() => setActiveTab('main')}
-            className={`tab-button ${activeTab === 'main' ? 'active' : ''}`}>
-            Fill Forms
-          </button>
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`tab-button ${activeTab === 'settings' ? 'active' : ''}`}>
-            Settings
-          </button>
-        </div>
-        
-        {activeTab === 'main' ? (
-          <div className="main-panel">
-            {/* Form Count Display */}
-            <div className="form-count-display">
-              <div className="form-count-number">{formCount}</div>
-              <div className="form-count-text">
-                {formCount === 1 ? 'Form field detected' : 'Form fields detected'}
-              </div>
-            </div>
-            
-            {/* Action Buttons */}
-            <div className="action-buttons">
-              <ActionButton
-                onClick={handleFillForms}
-                disabled={isLoading || formCount === 0}
-              >
-                {isLoading ? (
-                  <div className="button-content">
-                    <div className="spinner">✨</div>
-                    <span>Filling forms...</span>
-                  </div>
-                ) : (
-                  <div className="button-content">
-                    <span>🚀</span>
-                    <span>Fill All Fields</span>
-                  </div>
-                )}
-              </ActionButton>
-              
-              <ActionButton
-                onClick={handleClearForms}
-                disabled={isLoading || formCount === 0}
-                variant="danger"
-              >
-                <div className="button-content">
-                  <span>🗑️</span>
-                  <span>Clear All Fields</span>
-                </div>
-              </ActionButton>
-              
-              <ActionButton
-                onClick={getFormCount}
-                disabled={isLoading}
-                variant="secondary"
-              >
-                <div className="button-content">
-                  <span>🔍</span>
-                  <span>Refresh Count</span>
-                </div>
-              </ActionButton>
-            </div>
-            
-            {/* Keyboard Shortcuts Info */}
-            <div className="shortcuts-info">
-              <div className="shortcuts-title">Keyboard Shortcuts:</div>
-              <div className="shortcuts-list">
-                <div><kbd>Ctrl+Shift+F</kbd> Fill forms</div>
-                <div><kbd>Ctrl+Shift+C</kbd> Clear forms</div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="settings-container">
-            <SettingsPanel />
-          </div>
-        )}
-        
-        {/* Footer */}
-        <div className="footer">
-          <div>Made for developers, by developers</div>
-          <div className="version">v1.0.0</div>
-        </div>
+        <button className="link-button" onClick={() => onAction('count')} disabled={busy}>Rescan</button>
+      </section>
+
+      <div className="actions">
+        <button className="button button-primary" onClick={() => onAction('fill')} disabled={disabled}>
+          Fill all fields
+        </button>
+        <button className="button" onClick={() => onAction('clear')} disabled={disabled}>
+          Clear all fields
+        </button>
       </div>
+
+      <p className="status" role="status">{status}</p>
+
+      <section className="shortcuts">
+        <div className="section-header">
+          <h2>Keyboard shortcuts</h2>
+          <button
+            className="link-button"
+            onClick={() => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}
+          >
+            Edit
+          </button>
+        </div>
+        <dl>
+          {shortcuts.map(({ label, keys }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{keys ? <kbd>{keys}</kbd> : 'Not set'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </React.Fragment>
+  );
+}
+
+function SettingsPanel({ settings, onChange, error }) {
+  return (
+    <div className="settings">
+      {TOGGLES.map(({ key, label, hint }) => (
+        <label className="setting" key={key}>
+          <span>
+            <span className="setting-label">{label}</span>
+            <span className="setting-hint" id={`${key}-hint`}>{hint}</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="switch"
+            aria-label={label}
+            aria-describedby={`${key}-hint`}
+            checked={settings[key]}
+            onChange={(event) => onChange({ [key]: event.target.checked })}
+          />
+        </label>
+      ))}
+      <label className="setting">
+        <span className="setting-label">Phone format</span>
+        <select
+          value={settings.phoneFormat}
+          onChange={(event) => onChange({ phoneFormat: event.target.value })}
+        >
+          <option value="US">(212) 555-0123</option>
+          <option value="INTERNATIONAL">+12125550123</option>
+        </select>
+      </label>
+      <p className="status" role="status">{error}</p>
     </div>
   );
 }
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<App />);
+function App() {
+  const [activeTab, setActiveTab] = useState('fill');
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settingsError, setSettingsError] = useState('');
+  const [page, setPage] = useState({ count: null, host: '' });
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(true);
+  const tabRefs = useRef({});
+
+  const runAction = async (action, currentSettings = settings) => {
+    setBusy(true);
+    setStatus('');
+    try {
+      const tab = await getActiveTab();
+      const affected = await runInTab(tab.id, action, currentSettings);
+      // Filling can reveal or hide fields, so always count again.
+      const count = action === 'count' ? affected : await runInTab(tab.id, 'count');
+      setPage({ count, host: getHost(tab.url) });
+      if (action === 'fill') setStatus(`Filled ${pluralize(affected)}.`);
+      else if (action === 'clear') setStatus(`Cleared ${pluralize(affected)}.`);
+      else if (count === 0) setStatus('No fillable fields found on this page.');
+    } catch (error) {
+      console.warn(`Could not ${action} fields:`, error);
+      setPage({ count: null, host: '' });
+      setStatus('Hop Filler cannot run on this page. Browser pages and the Chrome Web Store are restricted.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    loadSettings()
+      .then(setSettings)
+      .catch((error) => console.warn('Using default settings:', error))
+      .then(() => runAction('count'));
+  }, []);
+
+  const updateSettings = async (change) => {
+    const previous = settings;
+    const updated = { ...settings, ...change };
+    setSettings(updated);
+    try {
+      await chrome.storage.sync.set({ settings: updated });
+      setSettingsError('');
+    } catch (error) {
+      console.warn('Could not save settings:', error);
+      setSettings(previous);
+      setSettingsError('Could not save your settings. Try again.');
+    }
+  };
+
+  const handleTabKeys = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const next = TABS.find(({ id }) => id !== activeTab).id;
+    setActiveTab(next);
+    tabRefs.current[next].focus();
+  };
+
+  return (
+    <React.Fragment>
+      <header className="header">
+        <img src="../icons/icon48.png" alt="" width="24" height="24" />
+        <h1>Hop Filler</h1>
+        <span className="version">v{chrome.runtime.getManifest().version}</span>
+      </header>
+
+      <div className="tabs" role="tablist" aria-label="Sections" onKeyDown={handleTabKeys}>
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            id={`tab-${id}`}
+            ref={(element) => { tabRefs.current[id] = element; }}
+            role="tab"
+            aria-selected={activeTab === id}
+            aria-controls="panel"
+            tabIndex={activeTab === id ? 0 : -1}
+            onClick={() => setActiveTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <main id="panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+        {activeTab === 'fill'
+          ? <FillPanel page={page} status={status} busy={busy} onAction={(action) => runAction(action)} />
+          : <SettingsPanel settings={settings} onChange={updateSettings} error={settingsError} />}
+      </main>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);

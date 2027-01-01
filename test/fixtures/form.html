@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer registration - Hop Filler test form</title>
+  <style>
+    body { margin: 0; padding: 32px; background: #f5f5f5; color: #111; font: 14px/1.4 system-ui, sans-serif; }
+    form { max-width: 760px; margin: 0 auto; padding: 32px; background: #fff; border: 1px solid #ddd; }
+    h1 { margin: 0 0 24px; font-size: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid > label, .wide { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+    .wide { grid-column: 1 / -1; }
+    input:not([type=checkbox]):not([type=radio]), select, textarea { padding: 8px; border: 1px solid #bbb; font: inherit; font-weight: 400; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <form id="form">
+    <h1>Customer registration</h1>
+    <input type="hidden" name="csrf" value="keep-me">
+    <div class="grid">
+      <label>First name <input id="firstName" required></label>
+      <label>Last name <input name="last_name" required></label>
+      <label>Work email <input type="email" name="email" required></label>
+      <!-- No useful name or id: only the label says what this is. -->
+      <label>Phone number <input name="field_7"></label>
+      <label>Company <input name="company"></label>
+      <label>Website <input type="url" name="website"></label>
+      <label>Street address <input name="address[street]"></label>
+      <label>City <input name="address[city]"></label>
+      <label>State <input name="address[state]" maxlength="2"></label>
+      <label>ZIP code <input name="address[zip]" pattern="\d{5}"></label>
+      <label>Bank statement name <input name="statement"></label>
+      <label>Customer ID (read-only) <input name="customerId" value="C-1001" readonly></label>
+      <label>Password <input type="password" name="password"></label>
+      <label>Confirm password <input type="password" name="confirmPassword"></label>
+      <label>Start date <input type="date" name="start" min="2030-01-01" max="2030-01-31"></label>
+      <label>Meeting time <input type="datetime-local" name="meeting"></label>
+      <label>Seats <input type="number" name="seats" min="5" max="10"></label>
+      <label>Card number <input name="cardNumber" autocomplete="cc-number"></label>
+      <label>Plan
+        <select name="plan"><option value="">Choose a plan</option><option>Team</option><option>Business</option></select>
+      </label>
+      <label>Region
+        <select name="region"><option value="us">United States only</option></select>
+      </label>
+      <div class="wide">Billing cycle
+        <span><label><input type="radio" name="cycle[type]" value="monthly"> Monthly</label>
+        <label><input type="radio" name="cycle[type]" value="yearly"> Yearly</label></span>
+      </div>
+      <label class="wide">Notes <textarea name="notes" rows="2"></textarea></label>
+      <label class="wide" style="flex-direction: row"><input type="checkbox" name="terms" required> I accept the terms</label>
+    </div>
+    <label hidden>Leave blank <input name="honeypot"></label>
+    <input type="submit" value="Register" style="margin-top: 16px">
+  </form>
+</body>
+</html>

@@ -1,20 +1,33 @@
+importScripts('shared/actions.js');
 
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'GET_FORM_COUNT') {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, { action: 'GET_FORM_COUNT' }, (response) => {
-        if (chrome.runtime.lastError) {
-          console.log(chrome.runtime.lastError.message);
-          sendResponse({ count: 0 });
-        } else {
-          sendResponse(response);
-        }
-      });
-    });
-    return true; // Indicates that the response is sent asynchronously
-  } else if (request.action === 'FILL_FORMS_FROM_POPUP' || request.action === 'CLEAR_FORMS_FROM_POPUP') {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      chrome.tabs.sendMessage(tabs[0].id, request);
-    });
+const COMMANDS = {
+  'fill-forms': 'fill',
+  'clear-forms': 'clear'
+};
+
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  const action = COMMANDS[command];
+  if (!action || !tab?.id) return;
+
+  try {
+    const count = await runInTab(tab.id, action, await loadSettings());
+    await showBadge(tab.id, String(count));
+  } catch (error) {
+    // Browser pages and the Chrome Web Store do not allow extensions.
+    console.warn(`Could not ${action} forms:`, error.message);
+    await showBadge(tab.id, '!');
   }
 });
+
+// Shortcuts have no popup to report in, so briefly show the result on the icon.
+async function showBadge(tabId, text) {
+  try {
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: '#111111' });
+    await chrome.action.setBadgeTextColor({ tabId, color: '#ffffff' });
+    await chrome.action.setBadgeText({ tabId, text });
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await chrome.action.setBadgeText({ tabId, text: '' });
+  } catch {
+    // The tab was closed in the meantime.
+  }
+}
